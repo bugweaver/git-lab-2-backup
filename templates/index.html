@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <header class="top">
+    <div>
+      <p class="eyebrow">Список дел</p>
+      <h1>Задачи</h1>
+    </div>
+    <p class="stats">
+      <span><strong>{{ counts.open }}</strong> открыто</span>
+      <span><strong>{{ counts.done }}</strong> готово</span>
+    </p>
+  </header>
+
+  <form class="add" method="post" action="{{ url_for('create_task') }}">
+    <input type="hidden" name="filter" value="{{ filt }}">
+    <label class="sr" for="title">Новая задача</label>
+    <input id="title" name="title" maxlength="280" placeholder="Что нужно сделать" autocomplete="off" required>
+    <button type="submit">Добавить</button>
+  </form>
+
+  {% if error == "empty" %}
+    <p class="alert" role="alert">Введите текст задачи.</p>
+  {% elif error == "long" %}
+    <p class="alert" role="alert">Слишком длинный текст. Максимум 280 символов.</p>
+  {% endif %}
+
+  <nav class="filters" aria-label="Фильтр">
+    <a href="{{ url_for('index', filter='all') }}" class="{{ 'is-active' if filt == 'all' else '' }}" {% if filt == 'all' %}aria-current="page"{% endif %}>Все <em>{{ counts.total }}</em></a>
+    <a href="{{ url_for('index', filter='open') }}" class="{{ 'is-active' if filt == 'open' else '' }}" {% if filt == 'open' %}aria-current="page"{% endif %}>Открытые <em>{{ counts.open }}</em></a>
+    <a href="{{ url_for('index', filter='done') }}" class="{{ 'is-active' if filt == 'done' else '' }}" {% if filt == 'done' %}aria-current="page"{% endif %}>Готовые <em>{{ counts.done }}</em></a>
+  </nav>
+
+  {% if tasks %}
+    <ul class="list">
+      {% for task in tasks %}
+        <li class="{{ 'is-done' if task.done else '' }}">
+          <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}">
+            <input type="hidden" name="filter" value="{{ filt }}">
+            <button type="submit" class="check" aria-pressed="{{ 'true' if task.done else 'false' }}" aria-label="{{ 'Вернуть в работу: ' if task.done else 'Отметить готовой: ' }}{{ task.title }}">
+              <span class="box" aria-hidden="true"></span>
+            </button>
+          </form>
+          <div class="body">
+            <p class="title">{{ task.title }}</p>
+            <p class="meta">{{ task.created_at }}</p>
+          </div>
+          <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}">
+            <input type="hidden" name="filter" value="{{ filt }}">
+            <button type="submit" class="ghost">Удалить</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">
+      {% if filt == "done" %}
+        Готовых задач пока нет.
+      {% elif filt == "open" %}
+        Открытых задач нет.
+      {% else %}
+        Список пуст. Добавьте первое дело.
+      {% endif %}
+    </p>
+  {% endif %}
+{% endblock %}

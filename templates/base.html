@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Задачи{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+    <footer class="foot">
+      <a href="{{ url_for('health') }}">/health</a>
+      <a href="{{ url_for('api_tasks') }}">/api/tasks</a>
+    </footer>
+  </main>
+</body>
+</html>
